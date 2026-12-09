@@ -31,6 +31,23 @@ jobs:
             await page.screenshot({path:'qa/'+name+'-arsenal.png'});
             await page.close();
           }
+          for(let i=0;i<7;i++){
+            const page=await browser.newPage({viewport:{width:390,height:844}});
+            page.on('pageerror',e=>console.log('weapon',i,e.message));
+            await page.goto('http://localhost:8080/?qa=arsenal');
+            await page.waitForTimeout(3000);
+            await page.evaluate(i=>localStorage.setItem('one-hit-arsenal-v1',JSON.stringify({owned:[0,1,2,3,4,5,6],equipped:i})),i);
+            await page.reload();await page.waitForTimeout(2500);
+            const canvas=page.locator('canvas').first();
+            const b=await canvas.boundingBox();
+            await page.mouse.click(b.x+b.width*.5,b.y+b.height*.48);
+            for(const [j,delay] of [100,250,350,700,1400,3000].entries()){
+              await page.waitForTimeout(delay);
+              await page.screenshot({path:'qa/weapon-'+i+'-'+j+'.jpg',type:'jpeg',quality:80});
+            }
+            console.log('weapon',i,await page.locator('#hint').textContent(),await page.locator('#score').textContent());
+            await page.close();
+          }
           await browser.close();
           JS
       - uses: actions/upload-artifact@v4
